@@ -1,0 +1,163 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  /* ── Color Tokens ── */
+  --color-background:         var(--background);
+  --color-foreground:         var(--foreground);
+  --color-card:               var(--card);
+  --color-card-foreground:    var(--card-foreground);
+  --color-popover:            var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary:            var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary:          var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted:              var(--muted);
+  --color-muted-foreground:   var(--muted-foreground);
+  --color-accent:             var(--accent);
+  --color-accent-foreground:  var(--accent-foreground);
+  --color-destructive:        var(--destructive);
+  --color-border:             var(--border);
+  --color-input:              var(--input);
+  --color-ring:               var(--ring);
+  /* ── Brand Extended ── */
+  --color-brand:              var(--brand);
+  --color-surface:            var(--surface);
+  --color-surface-raised:     var(--surface-raised);
+  /* ── Font Tokens ── */
+  --font-sans:                var(--font-inter);
+  --font-display:             var(--font-bebas);
+  /* ── Radius ── */
+  --radius-sm:  calc(var(--radius) * 0.6);
+  --radius-md:  calc(var(--radius) * 0.8);
+  --radius-lg:  var(--radius);
+  --radius-xl:  calc(var(--radius) * 1.4);
+}
+
+/* ─────────────────────────────────────────────
+   BUTAI BRAND DESIGN SYSTEM · Always Dark
+───────────────────────────────────────────── */
+:root {
+  /* Core */
+  --background:               #0A0000;
+  --foreground:               #FFFFFF;
+
+  /* Card / Surface */
+  --card:                     #140000;
+  --card-foreground:          #FFFFFF;
+  --surface:                  #120000;
+  --surface-raised:           #1E0808;
+
+  /* Popover */
+  --popover:                  #1A0000;
+  --popover-foreground:       #FFFFFF;
+
+  /* Primary — Crimson Red */
+  --primary:                  #E8001D;
+  --primary-foreground:       #FFFFFF;
+  --brand:                    #E8001D;
+
+  /* Secondary */
+  --secondary:                #1A0000;
+  --secondary-foreground:     #FFFFFF;
+
+  /* Muted */
+  --muted:                    #1E0000;
+  --muted-foreground:         #888888;
+
+  /* Accent */
+  --accent:                   #2A0000;
+  --accent-foreground:        #FFFFFF;
+
+  /* State */
+  --destructive:              #FF4444;
+
+  /* Border / Input */
+  --border:                   #2A0808;
+  --input:                    #1A0000;
+  --ring:                     #E8001D;
+
+  /* Radius — sharp for bold/trendy feel */
+  --radius:                   0.125rem;
+}
+
+/* ── Base Layer ── */
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply scroll-smooth;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar       { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: #0A0000; }
+  ::-webkit-scrollbar-thumb { background: #E8001D; border-radius: 2px; }
+
+  /* Focus ring */
+  :focus-visible {
+    outline: 2px solid #E8001D;
+    outline-offset: 2px;
+  }
+}
+
+/* ── Custom Utilities ── */
+@layer utilities {
+  /* Display font shorthand */
+  .font-display {
+    font-family: var(--font-bebas), var(--font-inter), sans-serif;
+    letter-spacing: 0.04em;
+  }
+
+  /* Image zoom on hover */
+  .img-zoom img,
+  .img-zoom video {
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .img-zoom:hover img,
+  .img-zoom:hover video {
+    transform: scale(1.06);
+  }
+
+  /* Red glow — for hover / CTA */
+  .glow-red {
+    box-shadow: 0 0 24px rgba(232, 0, 29, 0.45);
+  }
+  .glow-red-sm {
+    box-shadow: 0 0 12px rgba(232, 0, 29, 0.3);
+  }
+
+  /* Thin border top accent */
+  .border-t-brand {
+    border-top: 2px solid #E8001D;
+  }
+
+  /* Sale / badge pill */
+  .badge-sale {
+    @apply bg-primary text-primary-foreground text-[10px] font-bold
+           tracking-widest uppercase px-2 py-0.5;
+  }
+
+  /* Text truncate */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
