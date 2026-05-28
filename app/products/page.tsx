@@ -1,47 +1,33 @@
+"use client";
+
 import { Suspense } from "react";
-import type { Metadata } from "next";
+import { useSearchParams } from "next/navigation";
 import { filterProducts } from "@/lib/mock-data";
 import { CATEGORIES } from "@/lib/constants";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductFilter } from "@/components/product/ProductFilter";
 import { ProductSort } from "@/components/product/ProductSort";
+import { FilterChip } from "@/components/product/FilterChip";
+import { MobileFilterButton } from "@/components/product/MobileFilterButton";
 import type { ProductFilters, SortOption } from "@/types";
 
-/* ── Metadata ── */
-export async function generateMetadata({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string>>;
-}): Promise<Metadata> {
-  const sp = await searchParams;
-  const cat = CATEGORIES.find((c) => c.slug === sp.category);
-  const title = cat ? `${cat.name} — Butai` : "Shop All — Butai";
-  return {
-    title,
-    description: cat
-      ? cat.description
-      : "Shop the full Butai collection — tops, bottoms, dresses & accessories.",
+function ProductsContent() {
+  const searchParams = useSearchParams();
+
+  const sp = {
+    category: searchParams.get("category") ?? undefined,
+    q: searchParams.get("q") ?? undefined,
+    sort: (searchParams.get("sort") ?? "newest") as SortOption,
+    size: searchParams.getAll("size"),
+    sale: searchParams.get("sale"),
+    inStock: searchParams.get("inStock"),
   };
-}
 
-/* ── Page ── */
-export default async function ProductsPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[]>>;
-}) {
-  const sp = await searchParams;
-
-  /* Build filters from URL params */
   const filters: ProductFilters = {
-    category: typeof sp.category === "string" ? sp.category : undefined,
-    q: typeof sp.q === "string" ? sp.q : undefined,
-    sort: (typeof sp.sort === "string" ? sp.sort : "newest") as SortOption,
-    sizes: Array.isArray(sp.size)
-      ? sp.size
-      : sp.size
-      ? [sp.size as string]
-      : undefined,
+    category: sp.category,
+    q: sp.q,
+    sort: sp.sort,
+    sizes: sp.size.length ? sp.size : undefined,
     onSale: sp.sale === "true",
     inStock: sp.inStock === "true",
   };
@@ -100,10 +86,18 @@ export default async function ProductsPage({
           {(filters.category || filters.sizes?.length || filters.onSale) && (
             <div className="flex flex-wrap gap-2 mb-6">
               {filters.category && (
-                <FilterChip label={activeCategory?.name ?? filters.category} paramKey="category" />
+                <FilterChip
+                  label={activeCategory?.name ?? filters.category}
+                  paramKey="category"
+                />
               )}
               {filters.sizes?.map((s) => (
-                <FilterChip key={s} label={`Size: ${s}`} paramKey="size" paramValue={s} />
+                <FilterChip
+                  key={s}
+                  label={`Size: ${s}`}
+                  paramKey="size"
+                  paramValue={s}
+                />
               ))}
               {filters.onSale && (
                 <FilterChip label="On Sale" paramKey="sale" />
@@ -117,7 +111,11 @@ export default async function ProductsPage({
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-10">
               {products.map((product, i) => (
-                <ProductCard key={product.id} product={product} priority={i < 4} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  priority={i < 4}
+                />
               ))}
             </div>
           )}
@@ -133,7 +131,7 @@ function FilterSkeleton() {
   return (
     <div className="space-y-4 animate-pulse">
       {[...Array(4)].map((_, i) => (
-        <div key={i} className="h-4 bg-surface-raised rounded w-3/4" />
+        <div key={i} className="h-4 bg-surface rounded w-3/4" />
       ))}
     </div>
   );
@@ -147,7 +145,10 @@ function EmptyState() {
       </p>
       <p className="text-sm text-muted-foreground">
         Try adjusting your filters or{" "}
-        <a href="/products" className="text-primary hover:underline underline-offset-2">
+        <a
+          href="/products"
+          className="text-primary hover:underline underline-offset-2"
+        >
           browse all products
         </a>
         .
@@ -156,6 +157,22 @@ function EmptyState() {
   );
 }
 
-/* ── FilterChip (client) ── */
-import { FilterChip } from "@/components/product/FilterChip";
-import { MobileFilterButton } from "@/components/product/MobileFilterButton";
+/* ── Page export — wrapped in Suspense for useSearchParams ── */
+export default function ProductsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-7xl mx-auto px-4 py-16 animate-pulse">
+          <div className="h-12 w-48 bg-white/5 rounded mb-10" />
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="aspect-[3/4] bg-white/5" />
+            ))}
+          </div>
+        </div>
+      }
+    >
+      <ProductsContent />
+    </Suspense>
+  );
+}

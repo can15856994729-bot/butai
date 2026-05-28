@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle, Package, Mail, ArrowRight } from "lucide-react";
@@ -8,7 +8,7 @@ import { formatPrice, formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import type { Order } from "@/types";
 
-export default function OrderSuccessPage() {
+function OrderSuccessContent() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("id");
   const totalParam = searchParams.get("total");
@@ -177,5 +177,18 @@ export default function OrderSuccessPage() {
         </Link>
       </div>
     </div>
+  );
+}
+
+export default function OrderSuccessPage() {
+  return (
+    <Suspense fallback={
+      <div className="max-w-2xl mx-auto px-4 py-24 text-center animate-pulse">
+        <div className="w-20 h-20 bg-white/5 rounded-full mx-auto mb-8" />
+        <div className="h-10 w-48 bg-white/5 rounded mx-auto" />
+      </div>
+    }>
+      <OrderSuccessContent />
+    </Suspense>
   );
 }

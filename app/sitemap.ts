@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+
+export const dynamic = "force-static";
 import { MOCK_PRODUCTS } from "@/lib/mock-data";
 
 const BASE_URL = "https://butai.com";
